@@ -1,0 +1,77 @@
+// Задача о 8 ферзях на C++.
+// Постановка: расставить 8 ферзей на шахматной доске 8×8 так, чтобы
+// ни один ферзь не бил другого. По условию в каждой строке, в каждом
+// столбце и на каждой диагонали должно стоять не более одного ферзя.
+#include <iostream>
+#include <iomanip>
+#include <vector>
+#include <array>
+
+const int N = 8;  // размер доски и число ферзей
+
+// Текущее расположение: queens[row] = столбец ферзя в строке row.
+std::array<int, N> queens;
+
+// Признаки занятости столбцов и диагоналей — для O(1)-проверки безопасности.
+std::array<bool, N>          colUsed{};       // столбцы
+std::array<bool, 2 * N - 1>  diag1Used{};     // диагонали \ : индекс = row + col
+std::array<bool, 2 * N - 1>  diag2Used{};     // диагонали / : индекс = row - col + (N - 1)
+
+std::vector<std::array<int, N>> solutions;    // все найденные решения
+
+// Рекурсивно расставить ферзей в строки row..N-1.
+void solve(int row) {
+    if (row == N) {                  // все N строк заполнены — решение найдено
+        solutions.push_back(queens);
+        return;
+    }
+    for (int c = 0; c < N; ++c) {
+        const int d1 = row + c;
+        const int d2 = row - c + (N - 1);
+        if (!colUsed[c] && !diag1Used[d1] && !diag2Used[d2]) {
+            queens[row] = c;                                 // поставить ферзя
+            colUsed[c] = diag1Used[d1] = diag2Used[d2] = true;
+            solve(row + 1);                                  // перейти к следующей строке
+            colUsed[c] = diag1Used[d1] = diag2Used[d2] = false;  // откат (backtrack)
+        }
+    }
+}
+
+// Печать одного решения в виде доски (Q — ферзь, . — пустая клетка).
+void printBoard(const std::array<int, N>& q) {
+    std::cout << "   ";                          // заголовок столбцов
+    for (int c = 0; c < N; ++c) std::cout << (c + 1) << ' ';
+    std::cout << '\n';
+    for (int r = 0; r < N; ++r) {
+        std::cout << std::setw(2) << (r + 1) << ' ';
+        for (int c = 0; c < N; ++c) {
+            std::cout << (q[r] == c ? 'Q' : '.') << ' ';
+        }
+        std::cout << '\n';
+    }
+}
+
+int main() {
+    solve(0);
+
+    std::cout << "Задача о " << N << " ферзях\n";
+    std::cout << "Найдено решений: " << solutions.size()
+              << " (известный ответ — 92)\n\n";
+
+    // Первое решение в виде доски.
+    std::cout << "Первое решение (Q — ферзь, . — пустая клетка):\n";
+    printBoard(solutions[0]);
+
+    // Все решения компактно: для каждого — номера столбцов по строкам (1..8).
+    std::cout << "\nВсе " << solutions.size()
+              << " решений (столбцы по строкам, 1..8):\n";
+    for (size_t i = 0; i < solutions.size(); ++i) {
+        std::cout << "№" << std::setw(2) << (i + 1) << ": ";
+        for (int r = 0; r < N; ++r) {
+            std::cout << solutions[i][r] + 1 << ' ';
+        }
+        std::cout << '\n';
+    }
+
+    return 0;
+}
