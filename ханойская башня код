@@ -1,0 +1,67 @@
+// Ханойская башня: 3 стержня и 5 колец.
+// Постановка:
+//   * 3 стержня — A, B, C.
+//   * 5 колец разного размера, изначально все на стержне A
+//     (большее снизу, меньшее сверху).
+//   * Цель: перенести все кольца на стержень C.
+//   * За один ход — одно верхнее кольцо; большее на меньшее класть нельзя.
+
+#include <iostream>
+#include <iomanip>
+#include <vector>
+#include <string>
+
+// Один ход: какое кольцо, откуда и куда.
+struct Move {
+    int ring;
+    char from;
+    char to;
+};
+
+// Перенести n колец со стержня source на target, используя auxiliary.
+//
+// Рекурсивная декомпозиция:
+//   1) перенести n-1 верхних колец с source на auxiliary;
+//   2) перенести оставшееся (самое большое) кольцо с source на target;
+//   3) перенести n-1 колец с auxiliary на target.
+//
+// Вектор moves накапливает ходы в порядке выполнения.
+void hanoi(int n, char source, char auxiliary, char target,
+           std::vector<Move>& moves) {
+    if (n == 0) {                                   // базовый случай: переносить нечего
+        return;
+    }
+    hanoi(n - 1, source, target, auxiliary, moves); // шаг 1
+    moves.push_back({n, source, target});           // шаг 2 — один ход
+    hanoi(n - 1, auxiliary, source, target, moves); // шаг 3
+}
+
+int main() {
+    const int N = 5;                                // число колец
+    std::vector<Move> moves;
+    hanoi(N, 'A', 'B', 'C', moves);
+
+    // Вывод всех ходов.
+    std::cout << "Ханойская башня: N=" << N << ", стержней=3\n";
+    std::cout << "Перенос " << N
+              << " колец со стержня A на стержень C (B — вспомогательный)\n\n";
+
+    int step = 1;
+    for (const auto& m : moves) {
+        std::cout << "Шаг " << std::setw(2) << step
+                  << ": кольцо " << m.ring
+                  << ": " << m.from << " -> " << m.to << '\n';
+        ++step;
+    }
+
+    // Проверка результата.
+    const int expected = (1 << N) - 1;              // 2^N - 1
+    std::cout << "\nВсего ходов: " << moves.size() << '\n';
+    std::cout << "Теоретический минимум 2^" << N << "-1 = " << expected << '\n';
+    if (static_cast<int>(moves.size()) == expected) {
+        std::cout << "Решение оптимально.\n";
+    } else {
+        std::cout << "Решение НЕ оптимально.\n";
+    }
+    return 0;
+}
