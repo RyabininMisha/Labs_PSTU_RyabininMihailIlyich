@@ -1,0 +1,94 @@
+// Лабораторная работа № 10
+// Вариант 19. Сделал: Рябинин Михаил группа:РИС-26-3Б
+// Тема: "Динамические массивы"
+#include <iostream>
+#include <string>
+using namespace std;
+
+// В кодировке UTF-8 русская буква "а" занимает 2 байта.
+// Поэтому для проверки начала и конца строки удобнее сравнивать
+// не один символ, а строку из двух байтов.
+const string A_SMALL = "а";   // строчная "а"
+const string A_CAP   = "А";   // прописная "А"
+
+// Начинается ли строка s с буквы "а" или "А"
+bool startsWithA(const string &s) {
+    if (s.size() < 2) return false;
+    return s.compare(0, 2, A_SMALL) == 0 ||
+           s.compare(0, 2, A_CAP)   == 0;
+}
+
+// Заканчивается ли строка s на букву "а" или "А"
+bool endsWithA(const string &s) {
+    if (s.size() < 2) return false;
+    return s.compare(s.size() - 2, 2, A_SMALL) == 0 ||
+           s.compare(s.size() - 2, 2, A_CAP)   == 0;
+}
+
+// 1. Формирование динамического массива строк.
+//    Возвращает указатель на выделенный массив из n строк.
+string* formArray(int n) {
+    string *arr = new string[n];          // выделение памяти
+    for (int i = 0; i < n; i++) {
+        cout << "Введите строку " << i + 1 << ": ";
+        getline(cin, arr[i]);
+    }
+    return arr;
+}
+
+// 2. Печать массива
+void printArray(const string *arr, int n) {
+    cout << "Массив (" << n << " строк):" << endl;
+    for (int i = 0; i < n; i++)
+        cout << "  " << i + 1 << ". " << arr[i] << endl;
+}
+
+// 3. Преобразование массива.
+//    Удаляются ВСЕ строки, которые начинаются и заканчиваются
+//    на букву "а"/"А". Результат — новый динамический массив.
+//    newN — количество строк в новом массиве.
+string* transformArray(const string *arr, int n, int &newN) {
+    // Сначала считаем, сколько строк останется
+    newN = 0;
+    for (int i = 0; i < n; i++)
+        if (!(startsWithA(arr[i]) && endsWithA(arr[i])))
+            newN++;
+
+    // Выделяем новый массив под оставшиеся строки
+    string *res = new string[newN];
+    int k = 0;
+    for (int i = 0; i < n; i++)
+        if (!(startsWithA(arr[i]) && endsWithA(arr[i])))
+            res[k++] = arr[i];
+    return res;
+}
+
+// 4. Удаление динамического массива (освобождение памяти)
+void freeArray(string *arr) {
+    delete[] arr;
+}
+
+int main() {
+    int n;
+    cout << "Введите количество строк: ";
+    cin >> n;
+    cin.ignore();   // убрать символ перевода строки после числа
+
+    // 1) Формируем массив
+    string *arr = formArray(n);
+    printArray(arr, n);
+
+    // 2) Преобразуем: удаляем строки на букву "а"
+    int m;
+    string *res = transformArray(arr, n, m);
+
+    cout << endl << "После удаления строк, которые начинаются"
+                    " и заканчиваются на букву \"а\":" << endl;
+    printArray(res, m);
+
+    // 3) Освобождаем память обоих массивов
+    freeArray(arr);
+    freeArray(res);
+
+    return 0;
+}
